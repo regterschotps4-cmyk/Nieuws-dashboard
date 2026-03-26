@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nieuws Dashboard - Verlichting & Innovatie</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #222536;
+      --border: #2e3247;
+      --text: #e2e4ed;
+      --text-muted: #8b90a8;
+      --accent: #6c8ef7;
+
+      --cat-railverlichting: #3b82f6;
+      --cat-innovatie: #10b981;
+      --cat-interieur: #f59e0b;
+      --cat-philips-hue: #8b5cf6;
+      --cat-verlichting: #ef4444;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    header h1 span {
+      color: var(--accent);
+    }
+
+    #meta {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    #filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .filter-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(108, 142, 247, 0.08);
+    }
+
+    main {
+      max-width: 900px;
+      margin: 32px auto;
+      padding: 0 20px 60px;
+    }
+
+    #status {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 60px 0;
+      font-size: 0.9rem;
+    }
+
+    .news-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .news-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card-title a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.97rem;
+      line-height: 1.4;
+    }
+
+    .card-title a:hover {
+      color: var(--accent);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fff;
+    }
+
+    .cat-railverlichting { background: var(--cat-railverlichting); }
+    .cat-innovatie       { background: var(--cat-innovatie); }
+    .cat-interieur       { background: var(--cat-interieur); }
+    .cat-philips-hue     { background: var(--cat-philips-hue); }
+    .cat-verlichting     { background: var(--cat-verlichting); }
+
+    .card-source {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    .card-summary {
+      font-size: 0.87rem;
+      color: #b0b5cc;
+      line-height: 1.65;
+    }
+
+    .section-heading {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 16px; }
+      main { margin: 20px auto; padding: 0 12px 40px; }
+      .news-card { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Nieuws Dashboard &mdash; <span>Verlichting &amp; Innovatie</span></h1>
+  <div id="meta">Laden...</div>
+  <div id="filter-bar">
+    <button class="filter-btn active" data-cat="all">Alles</button>
+    <button class="filter-btn" data-cat="railverlichting">Railverlichting</button>
+    <button class="filter-btn" data-cat="innovatie">Innovatie</button>
+    <button class="filter-btn" data-cat="interieur">Interieur</button>
+    <button class="filter-btn" data-cat="philips-hue">Philips Hue</button>
+    <button class="filter-btn" data-cat="verlichting">Verlichting</button>
+  </div>
+</header>
+
+<main>
+  <div id="status">Nieuws wordt geladen...</div>
+  <div id="news-container" class="news-grid" style="display:none;"></div>
+</main>
+
+<script>
+  const CATEGORY_LABELS = {
+    'railverlichting': 'Railverlichting',
+    'innovatie': 'Innovatie',
+    'interieur': 'Interieur',
+    'philips-hue': 'Philips Hue',
+    'verlichting': 'Verlichting',
+  };
+
+  let allItems = [];
+  let activeFilter = 'all';
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr);
+    if (isNaN(d)) return dateStr;
+    return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function formatDateTime(dtStr) {
+    if (!dtStr) return '';
+    const d = new Date(dtStr);
+    if (isNaN(d)) return dtStr;
+    return d.toLocaleString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function catClass(cat) {
+    return 'cat-' + (cat || 'verlichting').toLowerCase().replace(/\s+/g, '-');
+  }
+
+  function renderItems(items) {
+    const container = document.getElementById('news-container');
+    const status = document.getElementById('status');
+
+    if (!items || items.length === 0) {
+      status.textContent = 'Geen nieuwsitems gevonden.';
+      status.style.display = 'block';
+      container.style.display = 'none';
+      return;
+    }
+
+    status.style.display = 'none';
+    container.style.display = 'grid';
+    container.innerHTML = items.map(item => `
+      <article class="news-card">
+        <div class="card-meta">
+          <span class="cat-tag ${catClass(item.category)}">${CATEGORY_LABELS[item.category] || item.category}</span>
+          <span class="card-source">${escHtml(item.source || '')}</span>
+          <span class="card-date">${formatDate(item.date)}</span>
+        </div>
+        <div class="card-title">
+          <a href="${escHtml(item.url || '#')}" target="_blank" rel="noopener noreferrer">${escHtml(item.title || '')}</a>
+        </div>
+        ${item.summary ? `<p class="card-summary">${escHtml(item.summary)}</p>` : ''}
+      </article>
+    `).join('');
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function applyFilter() {
+    const filtered = activeFilter === 'all'
+      ? allItems
+      : allItems.filter(i => (i.category || '').toLowerCase() === activeFilter);
+    renderItems(filtered);
+  }
+
+  document.getElementById('filter-bar').addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.cat;
+    applyFilter();
+  });
+
+  fetch('news.json')
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(data => {
+      allItems = data.items || [];
+      const meta = document.getElementById('meta');
+      meta.textContent = 'Laatste update: ' + (data.last_updated ? formatDateTime(data.last_updated) : 'onbekend')
+        + '  \u2022  ' + allItems.length + ' items';
+      applyFilter();
+    })
+    .catch(err => {
+      document.getElementById('status').textContent = 'Fout bij laden van nieuws: ' + err.message;
+    });
+</script>
+</body>
+</html>
